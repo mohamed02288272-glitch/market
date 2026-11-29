@@ -1,4 +1,4 @@
-/* patch2.js — الهيدر صغير فوق + الآية + انوسه + عناوين أصغر */
+/* patch2.js — الهيدر صغير فوق + الآية + انوس + عناوين أصغر */
 (function(){
 var st=document.createElement('style');
 st.textContent=
@@ -24,6 +24,6 @@ var hd=document.querySelector('.w .hd');if(!hd)return;
 var bl=document.querySelector('.bless');
 if(bl)hd.parentNode.insertBefore(bl,hd.nextSibling);
 var an=document.createElement('div');an.className='anosa';
-an.innerHTML='<span class="at">انوسه رقم واحد</span> <span class="ae">😂</span>';
+an.innerHTML='<span class="at">انوس رقم واحد</span> <span class="ae">😂</span>';
 var ref=bl||hd;ref.parentNode.insertBefore(an,ref.nextSibling);
 })();

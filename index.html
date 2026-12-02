@@ -328,16 +328,16 @@ function qn(x){const k=x.pid+'|'+x.at;(nb[k]=nb[k]||{x,f:[]}).f.push(x);clearTim
 function start(){
  if(started)return;started=true;
  const er=()=>$('#lv').textContent='انقطع الاتصال';
- db.collection('products').onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()}));rp();if(co)cats();svc()},er);
+ db.collection('products').onSnapshot(s=>{if(!s.metadata.fromCache)$('#lv').textContent='مباشر · '+(owner?'المالك':who(me));P=s.docs.map(d=>({id:d.id,...d.data()}));rp();if(co)cats();svc()},er);
  db.collection('categories').onSnapshot(s=>{C=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at||0)-(b.at||0));rp();if(co)cats();svc()},er);
  db.collection('log').orderBy('at','desc').limit(150).onSnapshot(s=>{
   const sv2=!s.metadata.fromCache;
   if(sv2&&rd.l)s.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){const x=c.doc.data();if(x.by!==me)qn(x)}});
   if(sv2)rd.l=1;
   first=false;L=s.docs.map(d=>({id:d.id,...d.data()}));rl();rp();svc()},er);
- db.collection('chat').orderBy('at','desc').limit(80).onSnapshot(s=>{
+ db.collection('chat').orderBy('at','desc').limit(40).onSnapshot(s=>{
   const sv2=!s.metadata.fromCache;
-  if(sv2&&rd.c)s.docChanges().forEach(async c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){const x=c.doc.data();if(x.by!==me){ping();if(tab!=='c'){await nm([x.by]);toast('💬 '+who(x.by)+': '+String(x.t).slice(0,60))}}}});
+  if(sv2&&rd.c)s.docChanges().forEach(async c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){const x=c.doc.data();if(x.by!==me&&!x.auto){ping();if(tab!=='c'){await nm([x.by]);toast('💬 '+who(x.by)+': '+String(x.t).slice(0,60))}}}});
   if(sv2)rd.c=1;
   cf=false;CH=s.docs.map(d=>({id:d.id,...d.data()})).reverse();rch();if(tab==='c'&&!s.docChanges().some(c=>c.type==='removed'))scrollTo(0,document.body.scrollHeight);svc()},()=>{});
  if(owner)db.collection('accounts').onSnapshot(s=>{AC=s.docs.map(d=>({id:d.id,...d.data()}));al()},()=>{});
@@ -396,8 +396,7 @@ if('serviceWorker' in navigator){
 </script>
 <script src="patch.js?v=5"></script>
 <script src="patch2.js?v=3"></script>
-<script src="fast.js?v=4"></script>
-<script src="gear.js?v=3"></script>
-<script src="push.js?v=5"></script>
+<script src="fast.js?v=5"></script>
+<script src="gear.js?v=4"></script>
 </body>
 </html>

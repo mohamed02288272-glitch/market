@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function uname() { return request.auth.token.email.split('@')[0]; }
+    function isOwner() { return signedIn() && request.auth.token.email == 'owner@sheikh-ayman-market.app'; }
+    // عضو = المالك أو حد المالك عملّه حساب (وثيقة في accounts)
+    function isMember() {
+      return isOwner() || (signedIn() && exists(/databases/$(database)/documents/accounts/$(uname())));
+    }
+    function isAuthor() { return resource.data.by == 'u:' + uname(); }
+
+    match /accounts/{u} {
+      allow get: if isMember() || (signedIn() && u == uname());
+      allow list: if isOwner();
+      allow write: if isOwner();
+    }
+    match /products/{id} {
+      allow read, create, update, delete: if isMember();
+    }
+    match /categories/{id} {
+      allow read, create, update, delete: if isMember();
+    }
+    match /log/{id} {
+      allow read, create: if isMember();
+      allow delete: if isOwner();
+    }
+    match /chat/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && request.resource.data.by == 'u:' + uname();
+      allow update: if isMember() && isAuthor() && request.resource.data.by == resource.data.by;
+      allow delete: if isMember() && (isOwner() || isAuthor());
+    }
+    match /seen/{u} {
+      allow read: if isMember();
+      allow write: if isMember() && u == uname();
+    }
+  }
+}

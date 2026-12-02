@@ -51,6 +51,7 @@
   if(!hid||Date.now()-hid<60000)return;hid=0;
   var ov=document.getElementById('ov');
   if(ov&&ov.classList.contains('on'))return;
+  if(typeof tab!=='undefined'&&tab==='c')return;
   try{
    if(typeof q!=='undefined'&&q){q='';var i=document.getElementById('q');if(i)i.value=''}
    if(typeof cat!=='undefined')cat='all';

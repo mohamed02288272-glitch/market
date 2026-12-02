@@ -1,6 +1,5 @@
-importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
-const V='sam-v15';
-const JS=[['patch.js','5'],['patch2.js','3'],['fast.js','4'],['gear.js','3'],['push.js','5']];
+const V='sam-v16';
+const JS=[['patch.js','5'],['patch2.js','3'],['fast.js','5'],['gear.js','4']];
 const CORE=['./','index.html','manifest.json','icon-192.png','logo-full.jpg?v=2',...JS.map(x=>x[0]+'?v='+x[1])];
 const FB=['app','auth','firestore'].map(n=>'https://www.gstatic.com/firebasejs/10.14.1/firebase-'+n+'-compat.js');
 const H={'Content-Type':'text/html; charset=utf-8'};

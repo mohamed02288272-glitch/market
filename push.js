@@ -1,4 +1,4 @@
-/* push.js v4 — إشعارات Push للتيم عن طريق OneSignal (نسخة مصلّحة) */
+/* push.js v5 — إشعارات Push للتيم عن طريق OneSignal (نسخة مصلّحة) */
 (function(){
 const APP_ID='d5fa4285-4d4d-4dc4-82e8-35cbd65b50ae';
 const WORKER='https://withered-pine-1e0d.mohamed02288272.workers.dev';
@@ -28,7 +28,7 @@ OneSignalDeferred.push(async OS=>{
   await swReady;
   await OS.init({
    appId:APP_ID,
-   serviceWorkerPath:BASE+'OneSignalSDKWorker.js',
+   serviceWorkerPath:BASE.replace(/^\//,'')+'OneSignalSDKWorker.js',
    serviceWorkerParam:{scope:BASE},
    notifyButton:{enable:false},
    allowLocalhostAsSecureOrigin:true

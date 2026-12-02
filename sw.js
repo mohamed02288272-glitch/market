@@ -1,6 +1,6 @@
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
-const V='sam-v13';
-const CORE=['./','index.html','manifest.json','icon-192.png','logo-full.jpg?v=2','fast.js?v=3','patch.js?v=5','patch2.js?v=2','gear.js?v=2','push.js?v=4'];
+const V='sam-v14';
+const CORE=['./','index.html','manifest.json','icon-192.png','logo-full.jpg?v=2','fast.js?v=3','patch.js?v=5','patch2.js?v=2','gear.js?v=2','push.js?v=5'];
 const FB=['app','auth','firestore'].map(n=>'https://www.gstatic.com/firebasejs/10.14.1/firebase-'+n+'-compat.js');
 const H={'Content-Type':'text/html; charset=utf-8'};
 /* يضيف fast.js و patch.js و patch2.js و gear.js و push.js تلقائيًا لصفحة index.html (gear.js ثم push.js آخر واحدين) ويخفي شاشة اللوجو التانية */
@@ -10,7 +10,7 @@ function inj(t){
   if(t.indexOf('patch2.js')<0)add+='<script src="patch2.js?v=2"></script>';
   if(t.indexOf('fast.js')<0)add+='<script src="fast.js?v=3"></script>';
   if(t.indexOf('gear.js?v=2')<0){t=t.replace('<script src="gear.js"></script>','');add+='<script src="gear.js?v=2"></script>'}
-  if(t.indexOf('push.js?v=4')<0){t=t.replace(/<script src="push\.js[^"]*"><\/script>/,'');add+='<script src="push.js?v=4"></script>'}
+  if(t.indexOf('push.js?v=5')<0){t=t.replace(/<script src="push\.js[^"]*"><\/script>/,'');add+='<script src="push.js?v=5"></script>'}
   if(add)t=t.replace('</body>',add+'</body>');
   if(t.indexOf('#sp0{display:none')<0)t=t.replace('<head>','<head><style>#sp0{display:none!important}</style>');
   return t;

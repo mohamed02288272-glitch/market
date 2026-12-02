@@ -1,29 +1,45 @@
-/* push.js — إشعارات Push للتيم عن طريق OneSignal */
+/* push.js v2 — إشعارات Push للتيم عن طريق OneSignal (نسخة مصلّحة) */
 (function(){
 const APP_ID='d5fa4285-4d4d-4dc4-82e8-35cbd65b50ae';
 const WORKER='https://withered-pine-1e0d.mohamed02288272.workers.dev';
+const BASE=location.pathname.replace(/[^\/]*$/,'');
 
-/* تحميل OneSignal */
+/* promise بتتحل لما OneSignal يخلّص تحميل، أو بترفض لو فشل */
+let _res,_rej;
+const ready=new Promise((a,b)=>{_res=a;_rej=b});
+ready.catch(()=>{});
+window.OSERR=null;
+
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 const sc=document.createElement('script');
 sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';sc.defer=true;
+sc.onerror=()=>{window.OSERR='تحميل مكتبة OneSignal فشل (النت أو حظر)';_rej(new Error(window.OSERR))};
 document.head.appendChild(sc);
+
 OneSignalDeferred.push(async OS=>{
- await OS.init({
-  appId:APP_ID,
-  serviceWorkerPath:'sw.js',
-  serviceWorkerParam:{scope:location.pathname.replace(/[^\/]*$/,'')},
-  notifyButton:{enable:false},
-  allowLocalhostAsSecureOrigin:true
- });
- window.OSX=OS;
- /* نربط الموبايل باسم المستخدم عشان ما يجيلوش إشعار تعديله هو */
- const t=setInterval(()=>{
-  if(typeof me==='string'&&me.indexOf('u:')===0){
-   clearInterval(t);
-   try{OS.User.addTag('u',me.slice(2))}catch(e){}
-  }
- },2000);
+ try{
+  await OS.init({
+   appId:APP_ID,
+   serviceWorkerPath:BASE+'sw.js',
+   serviceWorkerParam:{scope:BASE},
+   notifyButton:{enable:false},
+   allowLocalhostAsSecureOrigin:true
+  });
+  window.OSX=OS;
+  _res(OS);
+  stUpd();
+  /* نربط الموبايل باسم المستخدم عشان ما يجيلوش إشعار تعديله هو */
+  const t=setInterval(()=>{
+   if(typeof me==='string'&&me.indexOf('u:')===0){
+    clearInterval(t);
+    try{OS.User.addTag('u',me.slice(2))}catch(e){}
+   }
+  },2000);
+ }catch(e){
+  window.OSERR=(e&&e.message)||String(e);
+  console.error('OneSignal init failed',e);
+  _rej(e);stUpd();
+ }
 });
 
 async function notify(title,body){
@@ -33,6 +49,19 @@ async function notify(title,body){
   fetch(WORKER,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token,title,body})}).catch(()=>{});
  }catch(e){}
 }
+
+function isOn(){
+ try{
+  const O=window.OSX;if(!O)return false;
+  return !!(O.Notifications.permission&&O.User.PushSubscription.optedIn!==false);
+ }catch(e){return false}
+}
+function stTxt(){
+ if(window.OSX)return isOn()?'مفعّلة ✅ (اضغط للتأكد)':'اضغط لتفعيلها على الموبايل ده';
+ if(window.OSERR)return 'في مشكلة في التحميل — اضغط لمعرفة السبب';
+ return 'بتتحمّل... (اضغط للتفعيل)';
+}
+function stUpd(){const s=document.getElementById('pnst');if(s)s.textContent=stTxt()}
 
 /* نلفّ الدوال بعد ما كل السكريبتات الباقية تتحمل */
 window.addEventListener('load',()=>{
@@ -56,21 +85,30 @@ window.addEventListener('load',()=>{
  window.team=function(){
   ot();
   const b=document.querySelector('#pn .pbd');if(!b)return;
-  const on=window.OSX&&OSX.Notifications.permission;
   b.insertAdjacentHTML('afterbegin',
-   '<button class="gm" onclick="pushOn()"><span class="e">🔔</span><span class="t">إشعارات الأسعار<small>'+
-   (on?'مفعّلة ✅ (اضغط للتأكد)':'اضغط لتفعيلها على الموبايل ده')+'</small></span><span class="b">‹</span></button>');
+   '<button class="gm" onclick="pushOn()"><span class="e">🔔</span><span class="t">إشعارات الأسعار<small id="pnst">'+stTxt()+'</small></span><span class="b">‹</span></button>');
  };
+
  window.pushOn=async function(){
-  if(!window.OSX)return toast('استنى ثانية وجرّب تاني');
+  /* بدل ما نرفض على طول، نستنى OneSignal يخلّص (لحد 15 ثانية) */
+  if(!window.OSX){
+   toast('بنجهّز الإشعارات... ثواني',15000);
+   try{
+    await Promise.race([ready,new Promise((_,r)=>setTimeout(()=>r(new Error('انتهى الوقت وOneSignal لسه مجهزش')),15000))]);
+   }catch(e){
+    const m=(window.OSERR||(e&&e.message)||'').slice(0,140);
+    return toast('الإشعارات مش جاهزة: '+m,9000);
+   }
+  }
   try{
    await OSX.Notifications.requestPermission();
    if(OSX.Notifications.permission){
-    OSX.User.addTag('u',me.slice(2));
+    try{await OSX.User.PushSubscription.optIn()}catch(e){}
+    if(typeof me==='string'&&me.indexOf('u:')===0)OSX.User.addTag('u',me.slice(2));
     toast('الإشعارات اتفعّلت ✅',2500);
    }else toast('الإشعارات مرفوضة — فعّلها من إعدادات الموقع في كروم',4500);
-  }catch(e){toast('حصلت مشكلة — جرّب تاني')}
-  team();
+  }catch(e){toast('حصلت مشكلة: '+((e&&e.message)||'جرّب تاني').slice(0,120),6000)}
+  stUpd();
  };
 });
 })();

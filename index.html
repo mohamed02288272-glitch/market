@@ -387,7 +387,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 window.addEventListener('load',()=>setTimeout(()=>{const e=document.getElementById('sp0');if(e){e.classList.add('off');setTimeout(()=>e.remove(),600)}},1400));
 setTimeout(()=>{const e=document.getElementById('sp0');if(e)e.remove()},6000);
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+ window.addEventListener('load',()=>{navigator.serviceWorker.register('OneSignalSDKWorker.js').catch(()=>{})});
 }
 </script>
 <script src="gear.js"></script>

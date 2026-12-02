@@ -1,17 +1,13 @@
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
-const V='sam-v14';
-const CORE=['./','index.html','manifest.json','icon-192.png','logo-full.jpg?v=2','fast.js?v=3','patch.js?v=5','patch2.js?v=2','gear.js?v=2','push.js?v=5'];
+const V='sam-v15';
+const JS=[['patch.js','5'],['patch2.js','3'],['fast.js','4'],['gear.js','3'],['push.js','5']];
+const CORE=['./','index.html','manifest.json','icon-192.png','logo-full.jpg?v=2',...JS.map(x=>x[0]+'?v='+x[1])];
 const FB=['app','auth','firestore'].map(n=>'https://www.gstatic.com/firebasejs/10.14.1/firebase-'+n+'-compat.js');
 const H={'Content-Type':'text/html; charset=utf-8'};
-/* يضيف fast.js و patch.js و patch2.js و gear.js و push.js تلقائيًا لصفحة index.html (gear.js ثم push.js آخر واحدين) ويخفي شاشة اللوجو التانية */
+/* يضمن إن سكريبتات البرنامج كلها موجودة بالترتيب الصح (patch ثم patch2 ثم fast ثم gear ثم push) ويخفي شاشة اللوجو التانية */
 function inj(t){
-  let add='';
-  if(t.indexOf('patch.js')<0)add+='<script src="patch.js?v=5"></script>';
-  if(t.indexOf('patch2.js')<0)add+='<script src="patch2.js?v=2"></script>';
-  if(t.indexOf('fast.js')<0)add+='<script src="fast.js?v=3"></script>';
-  if(t.indexOf('gear.js?v=2')<0){t=t.replace('<script src="gear.js"></script>','');add+='<script src="gear.js?v=2"></script>'}
-  if(t.indexOf('push.js?v=5')<0){t=t.replace(/<script src="push\.js[^"]*"><\/script>/,'');add+='<script src="push.js?v=5"></script>'}
-  if(add)t=t.replace('</body>',add+'</body>');
+  JS.forEach(([n])=>{t=t.replace(new RegExp('<script src="'+n.replace('.','\\.')+'[^"]*"></script>\\s*','g'),'')});
+  t=t.replace('</body>',JS.map(([n,v])=>'<script src="'+n+'?v='+v+'"></script>').join('')+'</body>');
   if(t.indexOf('#sp0{display:none')<0)t=t.replace('<head>','<head><style>#sp0{display:none!important}</style>');
   return t;
 }

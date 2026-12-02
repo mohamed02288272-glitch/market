@@ -150,8 +150,6 @@ window.gCmd=function(t){
  if(has('اقفل','ارجع','اغلق'))return cs();
  toast('مفهمتش: '+t,3000);
 };
-const hb=document.querySelector('.hb');
-if(hb){const b=document.createElement('button');b.className='ic';b.id='vcmd';b.textContent='🎙️';b.setAttribute('aria-label','أوامر صوتية');b.onclick=()=>{toast('قول الأمر… (مثال: ضيف منتج / الشات / ليل / قسم ألبان / دور على جبنة)',3500);listen(gCmd,b)};hb.insertBefore(b,hb.firstChild)}
 /* شات: صور وتسجيل صوتي */
 const send2=d=>{if(db)db.collection('chat').add({...d,by:me,at:Date.now()}).catch(()=>toast('مفيش صلاحية للكتابة'))};
 const cr=document.querySelector('#vc .cr');

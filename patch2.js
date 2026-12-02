@@ -1,4 +1,4 @@
-/* patch2.js — الهيدر صغير فوق + الآية + انوس + عناوين أصغر */
+/* patch2.js v3 — الهيدر صغير فوق + الآية + انوس + عناوين أصغر */
 (function(){
 var st=document.createElement('style');
 st.textContent=
@@ -17,7 +17,14 @@ st.textContent=
 '@media(prefers-reduced-motion:reduce){.anosa .at,.anosa .ae{animation:none}}'+
 '#vp .tr{margin-top:4px}#vp h2.t{font-size:14px}'+
 '#cnt{font-size:10px;margin:0 0 3px}'+
-'.addb{font-size:13px;padding:7px 14px}';
+'.addb{font-size:13px;padding:7px 14px}'+
+/* الهيدر + الآية + انوس: في الرئيسية فقط */
+'body:not(.home) .hd,body:not(.home) .bless,body:not(.home) .anosa{display:none!important}'+
+/* سطر التعليمات في الشات متخفي (الخصائص شغالة عادي) */
+'#vc .sub{display:none!important}'+
+/* زر الكل ثابت ومش بيتحرك مع باقي الأقسام */
+'#cc>.ch:first-child{position:sticky;inset-inline-start:0;z-index:2;box-shadow:0 0 0 6px var(--bg)}'+
+'.stk{padding-inline:2px}';
 document.head.appendChild(st);
 var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Lalezar&display=swap';document.head.appendChild(fl);
 var hd=document.querySelector('.w .hd');if(!hd)return;
@@ -26,4 +33,9 @@ if(bl)hd.parentNode.insertBefore(bl,hd.nextSibling);
 var an=document.createElement('div');an.className='anosa';
 an.innerHTML='<span class="at">انوس رقم واحد</span> <span class="ae">😂</span>';
 var ref=bl||hd;ref.parentNode.insertBefore(an,ref.nextSibling);
+
+/* الكلاس home على الـ body بيتحكم في ظهور الهيدر */
+var _tb=window.tb;
+window.tb=function(t,i){_tb(t,i);document.body.classList.toggle('home',t==='p')};
+document.body.classList.toggle('home',typeof tab==='undefined'||tab==='p');
 })();

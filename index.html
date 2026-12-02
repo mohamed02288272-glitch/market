@@ -161,7 +161,8 @@ const sg=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){retu
 const sv_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const BOOT=Date.now(),rd={l:0,c:0};
 let db=null,me='anon',owner=false,canW=true,P=[],C=[],L=[],CH=[],AC=[],names={},tab='p',cat='all',q='',sel={},ren='',co=false,edId='',started=false,first=true,cf=true,RP=null;
-let ST=sg('sam_st',{}),LS=sg('sam_ls',null),SY=ST.sy||{};
+let KEEP=0;try{KEEP=sessionStorage.getItem('sam_keep');sessionStorage.removeItem('sam_keep')}catch(e){}
+let ST=KEEP?sg('sam_st',{}):{},LS=sg('sam_ls',null),SY=ST.sy||{};
 if(!LS){LS={c:BOOT,l:BOOT};sv_('sam_ls',LS)}
 const ago=t=>{const s=(Date.now()-t)/1e3,m=Math.floor(s/60),h=Math.floor(s/3600),d=Math.floor(s/86400);if(s<60)return'الآن';if(m<60)return m===1?'منذ دقيقة':m===2?'منذ دقيقتين':'منذ '+m+(m<=10?' دقائق':' دقيقة');if(h<24)return h===1?'منذ ساعة':h===2?'منذ ساعتين':'منذ '+h+(h<=10?' ساعات':' ساعة');if(d<30)return d===1?'منذ يوم':d===2?'منذ يومين':'منذ '+d+(d<=10?' أيام':' يوم');return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'})};
 const who=i=>names[i]||'عضو';
@@ -184,9 +185,12 @@ let AX=null;
 function ax(){try{if(!AX)AX=new(window.AudioContext||window.webkitAudioContext)();if(AX.state!=='running')AX.resume()}catch(e){}}
 ['touchstart','touchend','click','keydown'].forEach(v=>document.addEventListener(v,ax,{passive:true}));
 function ping(){
- try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([300,100,300,100,300])}catch(e){}
  try{ax();const a=AX;if(!a)return;
-  const go=()=>{const t=a.currentTime;[[880,0],[1318,.2]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.6,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.55);o.start(t+d);o.stop(t+d+.6)})};
+  const go=()=>{const t=a.currentTime,cp=a.createDynamicsCompressor(),mg=a.createGain();
+   cp.threshold.value=-18;cp.knee.value=12;cp.ratio.value=6;cp.attack.value=.003;cp.release.value=.2;
+   mg.gain.value=2.2;mg.connect(cp);cp.connect(a.destination);
+   [[880,0],[1318,.22],[1760,.44],[1318,.7],[1760,.92]].forEach(([f,d])=>['sine','triangle'].forEach(ty=>{const o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=f;o.connect(g);g.connect(mg);g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(ty==='sine'?1:.6,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.5);o.start(t+d);o.stop(t+d+.55)}))};
   a.state==='running'?go():a.resume().then(go).catch(()=>{})
  }catch(e){}
 }
@@ -390,6 +394,10 @@ if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{navigator.serviceWorker.register('OneSignalSDKWorker.js').catch(()=>{})});
 }
 </script>
-<script src="gear.js"></script>
+<script src="patch.js?v=5"></script>
+<script src="patch2.js?v=3"></script>
+<script src="fast.js?v=4"></script>
+<script src="gear.js?v=3"></script>
+<script src="push.js?v=5"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* fast.js v3 — يشيل شاشة اللوجو التانية، يسرّع الرسم، ويحدّث الصفحة لما ترفع نسخة جديدة */
+/* fast.js v4 — يشيل شاشة اللوجو التانية، يسرّع الرسم، ويحدّث الصفحة لما ترفع نسخة جديدة */
 (function(){
  var s=document.createElement('style');
  s.textContent='#sp0{display:none!important}';
@@ -38,8 +38,24 @@
     if(ov&&ov.classList.contains('on'))return;
     clearInterval(w);
     sessionStorage.setItem('sam_rl',Date.now());
+    sessionStorage.setItem('sam_keep','1');
     location.reload();
    },1500);
   });
  }
+
+ /* لو سيبت البرنامج في الخلفية أكتر من دقيقة ورجعتله، يرجع للشاشة الرئيسية (إلا لو بتكتب/بتعدّل) */
+ var hid=0;
+ document.addEventListener('visibilitychange',function(){
+  if(document.hidden){hid=Date.now();return}
+  if(!hid||Date.now()-hid<60000)return;hid=0;
+  var ov=document.getElementById('ov');
+  if(ov&&ov.classList.contains('on'))return;
+  try{
+   if(typeof q!=='undefined'&&q){q='';var i=document.getElementById('q');if(i)i.value=''}
+   if(typeof cat!=='undefined')cat='all';
+   if(typeof SY!=='undefined')SY={};
+   tb('p');rp();scrollTo(0,0);
+  }catch(e){}
+ });
 })();

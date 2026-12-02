@@ -1,4 +1,4 @@
-/* push.js v2 — إشعارات Push للتيم عن طريق OneSignal (نسخة مصلّحة) */
+/* push.js v3 — إشعارات Push للتيم عن طريق OneSignal (نسخة مصلّحة) */
 (function(){
 const APP_ID='d5fa4285-4d4d-4dc4-82e8-35cbd65b50ae';
 const WORKER='https://withered-pine-1e0d.mohamed02288272.workers.dev';
@@ -16,8 +16,16 @@ sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';sc.defer=tr
 sc.onerror=()=>{window.OSERR='تحميل مكتبة OneSignal فشل (النت أو حظر)';_rej(new Error(window.OSERR))};
 document.head.appendChild(sc);
 
+/* نستنى سكريبت sw.js بتاع البرنامج يتسجّل الأول، عشان OneSignal يستخدمه بدل ما يسجّل واحد تاني ويحصل تعارض */
+const swReady=new Promise(res=>{
+ if(!('serviceWorker' in navigator))return res();
+ const go=()=>Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,8000))]).then(()=>setTimeout(res,300),res);
+ document.readyState==='complete'?go():window.addEventListener('load',go);
+});
+
 OneSignalDeferred.push(async OS=>{
  try{
+  await swReady;
   await OS.init({
    appId:APP_ID,
    serviceWorkerPath:BASE+'sw.js',
@@ -96,8 +104,8 @@ window.addEventListener('load',()=>{
    try{
     await Promise.race([ready,new Promise((_,r)=>setTimeout(()=>r(new Error('انتهى الوقت وOneSignal لسه مجهزش')),15000))]);
    }catch(e){
-    const m=(window.OSERR||(e&&e.message)||'').slice(0,140);
-    return toast('الإشعارات مش جاهزة: '+m,9000);
+    const m=(window.OSERR||(e&&e.message)||'').slice(0,400);
+    return toast('الإشعارات مش جاهزة: '+m,15000);
    }
   }
   try{

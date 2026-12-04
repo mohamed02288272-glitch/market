@@ -1,10 +1,10 @@
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
-const V='sam-v15';
-const JS=[['patch.js','5'],['patch2.js','3'],['fast.js','4'],['gear.js','3'],['push.js','5']];
+const V='sam-v16';
+const JS=[['patch.js','5'],['patch2.js','3'],['fast.js','4'],['gear.js','3'],['push.js','5'],['scan.js','3']];
 const CORE=['./','index.html','manifest.json','icon-192.png','logo-full.jpg?v=2',...JS.map(x=>x[0]+'?v='+x[1])];
 const FB=['app','auth','firestore'].map(n=>'https://www.gstatic.com/firebasejs/10.14.1/firebase-'+n+'-compat.js');
 const H={'Content-Type':'text/html; charset=utf-8'};
-/* يضمن إن سكريبتات البرنامج كلها موجودة بالترتيب الصح (patch ثم patch2 ثم fast ثم gear ثم push) ويخفي شاشة اللوجو التانية */
+/* يضمن إن سكريبتات البرنامج كلها موجودة بالترتيب الصح (patch ثم patch2 ثم fast ثم gear ثم push ثم scan) ويخفي شاشة اللوجو التانية */
 function inj(t){
   JS.forEach(([n])=>{t=t.replace(new RegExp('<script src="'+n.replace('.','\\.')+'[^"]*"></script>\\s*','g'),'')});
   t=t.replace('</body>',JS.map(([n,v])=>'<script src="'+n+'?v='+v+'"></script>').join('')+'</body>');

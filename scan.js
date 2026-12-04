@@ -1,5 +1,5 @@
 /* مسح الباركود: خانة باركود في المنتج + كاميرا في البحث وفي الفورم + رابط ?scan=1 */
-(function(){
+(function(){try{
 const cl=v=>nd(v).replace(/[^0-9A-Za-z\-]/g,'');
 const zr=s=>String(s==null?'':s).replace(/^0+/,'');
 const css=document.createElement('style');
@@ -7,6 +7,7 @@ css.textContent=`
 .sbw{position:relative}.sbw #q{padding-inline-end:48px}
 .sbc{position:absolute;inset-inline-end:5px;top:5px;width:32px;height:32px;border-radius:10px;background:var(--btn);color:var(--btnt);font-size:16px;display:grid;place-items:center;padding:0}
 .scb{background:linear-gradient(135deg,#1971c2,#5f3dc4);color:#fff;font-weight:800;font-size:14px;padding:9px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(25,113,194,.4);white-space:nowrap}
+#scf2{position:fixed;left:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#1971c2,#5f3dc4);color:#fff;font-size:26px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.4);place-items:center;padding:0;display:none}
 .bcr{display:flex;gap:8px}.bcr input{flex:1;min-width:0}.bcb{width:46px;height:42px;border-radius:12px;background:var(--btn);color:var(--btnt);font-size:18px;flex:none;padding:0}
 #scn{position:fixed;inset:0;z-index:90;background:#000;display:none;flex-direction:column}
 #scn.on{display:flex}
@@ -165,4 +166,14 @@ if(/[?&]scan=1/.test(location.search)){
   if(window.auth&&auth.currentUser){clearInterval(t);try{history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}setTimeout(()=>openScan(onSearchScan),600)}
   else if(n>40)clearInterval(t)},300)
 }
+
+/* زرار كاميرا عايم (احتياطي) على شاشة المنتجات */
+(function(){
+ if(document.getElementById('scf2'))return;
+ const b=document.createElement('button');b.id='scf2';b.type='button';b.setAttribute('aria-label','مسح باركود');b.textContent='📷';b.onclick=()=>scnOpen();document.body.appendChild(b);
+ const up=()=>{const v=document.getElementById('vp');b.style.display=(v&&!v.hidden&&!S.open)?'grid':'none'};
+ up();setInterval(up,500)
+})();
+toast('📷 الماسح جاهز',2000);
+}catch(e){try{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999;background:#c92a2a;color:#fff;padding:8px;font-size:12px;direction:ltr;text-align:left';d.textContent='scan.js error: '+(e&&e.message);document.body.appendChild(d)}catch(x){}}
 })();

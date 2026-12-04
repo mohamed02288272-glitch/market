@@ -352,6 +352,7 @@ document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches||!t.match
 let armed=0;
 history.replaceState({r:1},'');history.pushState({a:1},'');
 addEventListener('popstate',()=>{
+ if(window.scnBusy&&window.scnBusy())return;
  if($('#ov').classList.contains('on')){cs();history.pushState({a:1},'');return}
  if(tab!=='p'){tb('p');history.pushState({a:1},'');return}
  if(armed){armed=0;history.back();return}
@@ -399,6 +400,6 @@ if('serviceWorker' in navigator){
 <script src="fast.js?v=4"></script>
 <script src="gear.js?v=3"></script>
 <script src="push.js?v=5"></script>
-<script src="scan.js?v=3"></script>
+<script src="scan.js?v=4"></script>
 </body>
 </html>

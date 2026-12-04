@@ -20,7 +20,7 @@ css.textContent=`
 document.head.appendChild(css);
 
 /* ---------- الماسح ---------- */
-const S={open:false,done:0,code:'',cb:null,stream:null,det:null,zx:null,raf:0,last:'',n:0};
+const S={t:0,lk:0,open:false,done:0,code:'',cb:null,stream:null,det:null,zx:null,raf:0,last:'',n:0};
 const FMT=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf'];
 function dom(){
  if($('#scn'))return;
@@ -36,7 +36,7 @@ function hit(c){
  history.back();setTimeout(finish,1000)
 }
 function stop(){
- S.open=false;S.done=0;clearTimeout(S.raf);
+ S.open=false;S.t=Date.now();S.done=0;clearTimeout(S.raf);
  if(S.zx){try{S.zx.reset()}catch(e){}S.zx=null}
  if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}
  const v=$('#scv');if(v)v.srcObject=null;
@@ -48,6 +48,7 @@ function finish(){
  const c=S.code,cb=S.cb;S.code='';S.cb=null;stop();
  if(c&&cb)cb(c)
 }
+window.scnBusy=()=>S.open||Date.now()-S.t<900;
 addEventListener('popstate',e=>{if(!S.open)return;e.stopImmediatePropagation();finish()},true);
 async function openScan(cb){
  if(S.open)return;
@@ -84,30 +85,40 @@ async function openScan(cb){
 
 /* ---------- البحث بالباركود ---------- */
 const find=c=>P.filter(p=>!p.del&&p.bc&&zr(p.bc)===zr(c));
+/* بيدوّر على اسم المنتج في قاعدة بيانات عالمية (Open Food Facts) */
+async function lookup(c){
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+ try{
+  const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(c)+'.json?fields=product_name,product_name_ar,generic_name_ar,brands,quantity',{signal:ac.signal});
+  if(!r.ok)return null;const j=await r.json();
+  if(j.status!==1||!j.product)return null;
+  const p=j.product;let n=String(p.product_name_ar||p.product_name||p.generic_name_ar||'').trim();
+  if(!n)return null;
+  const b=String(p.brands||'').split(',')[0].trim();
+  if(b&&n.toLowerCase().indexOf(b.toLowerCase())<0)n+=' '+b;
+  const qn=String(p.quantity||'').trim();if(qn&&n.indexOf(qn)<0)n+=' '+qn;
+  return n
+ }catch(e){return null}finally{clearTimeout(t)}
+}
 function onSearchScan(c){
  const m=find(c);
- if(m.length===1&&canW){edit(m[0].id);return}
- if(m.length){const i=$('#q');if(i)i.value=c;sq(c);tb('p');if(m.length>1)toast('في '+m.length+' منتجات بنفس الباركود');return}
- op(hd('المنتج مش مسجل','')+`<div class="pbd"><div class="cur" dir="ltr" style="text-align:center">${esc(c)}</div><p class="sub">مفيش منتج بالباركود ده.</p>${canW?`<button class="pb" style="width:100%;margin-top:8px" onclick="scnAdd('${esc(c)}')">＋ إضافة منتج بالباركود ده</button>`:''}<button class="sb" style="width:100%;margin-top:8px" onclick="scnAgain()">مسح تاني</button></div>`)
+ /* 1) موجود عندك: يعرضه بس من غير ما يفتح التعديل */
+ if(m.length){const i=$('#q');if(i)i.value=c;sq(c);tb('p');scrollTo(0,0);toast(m.length>1?'في '+m.length+' منتجات بنفس الباركود':'✅ '+m[0].name,2500);return}
+ /* مفيش صلاحية إضافة */
+ if(!canW){op(hd('المنتج مش مسجل','')+`<div class="pbd"><div class="cur" dir="ltr" style="text-align:center">${esc(c)}</div><p class="sub">مفيش منتج بالباركود ده.</p><button class="sb" style="width:100%;margin-top:8px" onclick="scnAgain()">مسح تاني</button></div>`);return}
+ /* 2) مش عندك: يسأل الإنترنت ويفتح إضافة منتج جديد بالباركود (والاسم لو لقاه) */
+ const my=++S.lk;toast('🔎 بدوّر على المنتج…',7000);
+ lookup(c).then(n=>{
+  if(my!==S.lk||S.open)return;
+  edit('');const i=$('#fbc');if(i)i.value=c;
+  if(n){const f=$('#fn');if(f){f.value=n;ag()}toast('لقيته: '+n+' — اكتب السعر وإحفظ',4500)}
+  else toast('مش لاقي بياناته — اكتب الاسم والسعر',4000)
+ })
 }
 window.scnOpen=()=>openScan(onSearchScan);
 window.scnAgain=()=>{cs();openScan(onSearchScan)};
-window.scnAdd=c=>{cs();edit('');const i=$('#fbc');if(i)i.value=c};
 
-/* ---------- زر الكاميرا في شريط البحث ---------- */
-(function(){
- const q0=document.getElementById('q');if(!q0||q0.parentNode.classList.contains('sbw'))return;
- const w=document.createElement('div');w.className='sbw';q0.parentNode.insertBefore(w,q0);w.appendChild(q0);
- w.insertAdjacentHTML('beforeend','<button class="sbc" type="button" onclick="scnOpen()" aria-label="مسح باركود">📷</button>')
-})();
-/* زرار "مسح" كبير جنب إضافة منتج */
-(function(){
- const tr=document.querySelector('.tr'),ab=tr&&tr.querySelector('.addb');
- if(!tr||!ab||tr.querySelector('.scb'))return;
- const g=document.createElement('div');g.style.cssText='display:flex;gap:6px;align-items:center';
- tr.insertBefore(g,ab);g.appendChild(ab);
- g.insertAdjacentHTML('afterbegin','<button class="scb" type="button" onclick="scnOpen()">📷 مسح</button>')
-})();
+/* (اتشال زر الكاميرا من شريط البحث وزر "مسح" الكبير — الزر العايم بس) */
 /* لو الرقم مكتوب في البحث بيفتح المنتج بالباركود */
 const orp=window.rp;
 window.rp=function(){
@@ -132,7 +143,18 @@ function chk(c){
  const d=P.find(p=>!p.del&&p.id!==(sel&&sel.id)&&p.bc&&zr(p.bc)===zr(c));
  if(d)toast('⚠️ الباركود ده مسجل على «'+d.name+'»',5000)
 }
-window.scnFill=()=>openScan(c=>{const i=$('#fbc');if(!i)return;i.value=c;chk(c)});
+window.scnFill=()=>openScan(async c=>{
+ let i=$('#fbc');
+ if(!i){edit(sel&&sel.id||'');i=$('#fbc')}   /* لو الفورم اتقفل لأي سبب يرجّعه */
+ if(!i)return;
+ i.value=c;chk(c);
+ const f=$('#fn');
+ if(f&&!f.value.trim()){
+  toast('🔎 بدوّر على الاسم…',7000);
+  const n=await lookup(c),f2=$('#fn');
+  if(n&&f2&&!f2.value.trim()){f2.value=n;ag();toast('لقيت الاسم: '+n,3500)}else toast('الباركود اتسجل ✅',2000)
+ }
+});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='fbc')chk(e.target.value)});
 
 /* الباركود بيتحفظ مع المنتج جوه نفس الحفظ */

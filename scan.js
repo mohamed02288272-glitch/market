@@ -4,10 +4,9 @@ const cl=v=>nd(v).replace(/[^0-9A-Za-z\-]/g,'');
 const zr=s=>String(s==null?'':s).replace(/^0+/,'');
 const css=document.createElement('style');
 css.textContent=`
-.sbw{position:relative}.sbw #q{padding-inline-end:48px}
-.sbc{position:absolute;inset-inline-end:5px;top:5px;width:32px;height:32px;border-radius:10px;background:var(--btn);color:var(--btnt);font-size:16px;display:grid;place-items:center;padding:0}
+.stk #q{padding-inline-end:54px}
+.stk .sbc{position:absolute;inset-inline-end:6px;top:8px;width:38px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1971c2,#5f3dc4);color:#fff;font-size:18px;display:grid;place-items:center;padding:0;z-index:1}
 .scb{background:linear-gradient(135deg,#1971c2,#5f3dc4);color:#fff;font-weight:800;font-size:14px;padding:9px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(25,113,194,.4);white-space:nowrap}
-#scf2{position:fixed;left:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#1971c2,#5f3dc4);color:#fff;font-size:26px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.4);place-items:center;padding:0;display:none}
 .bcr{display:flex;gap:8px}.bcr input{flex:1;min-width:0}.bcb{width:46px;height:42px;border-radius:12px;background:var(--btn);color:var(--btnt);font-size:18px;flex:none;padding:0}
 #scn{position:fixed;inset:0;z-index:90;background:#000;display:none;flex-direction:column}
 #scn.on{display:flex}
@@ -15,6 +14,8 @@ css.textContent=`
 .scf{position:absolute;left:10%;right:10%;top:34%;height:22%;border:3px solid #8bc212;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5);pointer-events:none}
 .sct{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}
 .sct button{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:18px;padding:0}
+.sct #szm{width:auto;min-width:52px;padding:0 12px;border-radius:21px;font-weight:800;font-size:15px}
+.sct .sg{display:flex;gap:8px}
 .scm{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:14px;padding:0 16px}
 `;
 document.head.appendChild(css);
@@ -24,14 +25,19 @@ const S={t:0,lk:0,open:false,done:0,code:'',cb:null,stream:null,det:null,zx:null
 const FMT=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf'];
 function dom(){
  if($('#scn'))return;
- document.body.insertAdjacentHTML('beforeend','<div id="scn"><video id="scv" playsinline muted autoplay></video><div class="scf"></div><div class="sct"><button id="scx" aria-label="إغلاق">✕</button><button id="sctr" hidden aria-label="كشاف">🔦</button></div><div class="scm" id="scm"></div></div>');
+ document.body.insertAdjacentHTML('beforeend','<div id="scn"><video id="scv" playsinline muted autoplay></video><div class="scf"></div><div class="sct"><button id="scx" aria-label="إغلاق">✕</button><div class="sg"><button id="szm" hidden aria-label="زوم">2x</button><button id="sctr" hidden aria-label="كشاف">🔦</button></div></div><div class="scm" id="scm"></div></div>');
  $('#scx').onclick=()=>{history.back();setTimeout(finish,1000)};
 }
 function loadZX(){return new Promise((ok,no)=>{if(window.ZXing)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function gok(c){/* checksum لـ EAN-8 / UPC-A / EAN-13 / GTIN-14 */
+ if(!/^\d{8}$|^\d{12,14}$/.test(c))return false;
+ let t=0;for(let i=0;i<c.length-1;i++){const d=+c[c.length-2-i];t+=d*(i%2?1:3)}
+ return(10-t%10)%10===+c[c.length-1]
+}
 function hit(c){
  c=cl(c);if(!c||S.done)return;
- if(c===S.last)S.n++;else{S.last=c;S.n=1}
- if(S.n<2)return;
+ /* باركود سليم (checksum صح) يتقبل من أول قراءة، غير كده لازم قراءتين متطابقتين */
+ if(!gok(c)){if(c===S.last)S.n++;else{S.last=c;S.n=1}if(S.n<2)return}
  S.done=1;S.code=c;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
  history.back();setTimeout(finish,1000)
 }
@@ -50,32 +56,47 @@ function finish(){
 }
 window.scnBusy=()=>S.open||Date.now()-S.t<900;
 addEventListener('popstate',e=>{if(!S.open)return;e.stopImmediatePropagation();finish()},true);
+/* أوتو فوكس مستمر + زوم تلقائي (يلقط من بعيد) + كشاف */
+function cam(st){
+ const tr=st.getVideoTracks()[0];if(!tr)return;
+ const cap=tr.getCapabilities?tr.getCapabilities():{};
+ const ap=a=>tr.applyConstraints({advanced:[a]}).catch(()=>{});
+ if(cap.focusMode&&cap.focusMode.includes('continuous'))ap({focusMode:'continuous'});
+ if(cap.exposureMode&&cap.exposureMode.includes('continuous'))ap({exposureMode:'continuous'});
+ if(cap.zoom&&cap.zoom.max>1){
+  const mn=cap.zoom.min||1,mx=cap.zoom.max,lv=[...new Set([1,2,3].map(z=>Math.min(Math.max(z,mn),mx)))];
+  let i=lv.length>1?1:0;const b=$('#szm');
+  const set=()=>{ap({zoom:lv[i]});b.textContent=(Math.round(lv[i]*10)/10)+'x'};
+  b.hidden=false;set();b.onclick=()=>{i=(i+1)%lv.length;set()}
+ }
+ if(cap.torch){const b=$('#sctr');let on=false;b.hidden=false;b.onclick=()=>{on=!on;ap({torch:on})}}
+}
 async function openScan(cb){
  if(S.open)return;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('الكاميرا مش متاحة في المتصفح ده');
  dom();S.cb=cb;S.code='';S.done=0;S.last='';S.n=0;S.open=true;
- $('#scn').classList.add('on');$('#sctr').hidden=true;$('#scm').textContent='وجّه الكاميرا على الباركود';
+ $('#scn').classList.add('on');$('#sctr').hidden=true;$('#szm').hidden=true;$('#scm').textContent='وجّه الكاميرا على الباركود';
  history.pushState({a:1},'');
  try{
   let fm=null;
   if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('ean_13'))fm=FMT.filter(x=>f.includes(x))}catch(e){}}
   if(!S.open)return;
   if(fm){
-   const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+   const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:false});
    if(!S.open){st.getTracks().forEach(t=>t.stop());return}
    S.stream=st;const v=$('#scv');v.srcObject=st;await v.play().catch(()=>{});
-   const tr=st.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():null;
-   if(cap&&cap.torch){const b=$('#sctr');let on=false;b.hidden=false;b.onclick=()=>{on=!on;tr.applyConstraints({advanced:[{torch:on}]}).catch(()=>{})}}
+   cam(st);
    S.det=new BarcodeDetector({formats:fm});
-   const tick=async()=>{if(!S.open||!S.det)return;try{if(v.readyState>=2){const r=await S.det.detect(v);if(r.length)hit(r[0].rawValue)}}catch(e){}S.raf=setTimeout(tick,120)};
+   const tick=async()=>{if(!S.open||!S.det)return;try{if(v.readyState>=2){const r=await S.det.detect(v);for(const x of r){if(gok(cl(x.rawValue))){hit(x.rawValue);break}}if(!S.done&&r.length)hit(r[0].rawValue)}}catch(e){}S.raf=setTimeout(tick,25)};
    tick()
   }else{
    await loadZX();if(!S.open)return;
    const Z=window.ZXing,h=new Map();
    h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.ITF]);
    h.set(Z.DecodeHintType.TRY_HARDER,true);
-   const r=new Z.BrowserMultiFormatReader(h,150);S.zx=r;
-   await r.decodeFromConstraints({video:{facingMode:{ideal:'environment'}},audio:false},$('#scv'),res=>{if(res)hit(res.getText())})
+   const r=new Z.BrowserMultiFormatReader(h,40);S.zx=r;
+   await r.decodeFromConstraints({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false},$('#scv'),res=>{if(res)hit(res.getText())});
+   setTimeout(()=>{try{const so=$('#scv').srcObject;if(so)cam(so)}catch(e){}},400)
   }
  }catch(e){
   const msg=e&&e.name==='NotAllowedError'?'اسمح للكاميرا من إعدادات المتصفح':'مقدرتش أفتح الكاميرا';
@@ -104,17 +125,21 @@ function onSearchScan(c){
  const m=find(c);
  /* 1) موجود عندك: يعرضه بس من غير ما يفتح التعديل */
  if(m.length){const i=$('#q');if(i)i.value=c;sq(c);tb('p');scrollTo(0,0);toast(m.length>1?'في '+m.length+' منتجات بنفس الباركود':'✅ '+m[0].name,2500);return}
- /* مفيش صلاحية إضافة */
- if(!canW){op(hd('المنتج مش مسجل','')+`<div class="pbd"><div class="cur" dir="ltr" style="text-align:center">${esc(c)}</div><p class="sub">مفيش منتج بالباركود ده.</p><button class="sb" style="width:100%;margin-top:8px" onclick="scnAgain()">مسح تاني</button></div>`);return}
- /* 2) مش عندك: يسأل الإنترنت ويفتح إضافة منتج جديد بالباركود (والاسم لو لقاه) */
- const my=++S.lk;toast('🔎 بدوّر على المنتج…',7000);
- lookup(c).then(n=>{
-  if(my!==S.lk||S.open)return;
-  edit('');const i=$('#fbc');if(i)i.value=c;
-  if(n){const f=$('#fn');if(f){f.value=n;ag()}toast('لقيته: '+n+' — اكتب السعر وإحفظ',4500)}
-  else toast('مش لاقي بياناته — اكتب الاسم والسعر',4000)
- })
+ /* مش عندك: يسأل لو عايز تضيفه */
+ const ci=esc(c);
+ if(!canW){op(hd('السريال ده مش مسجل','')+`<div class="pbd"><div class="cur" dir="ltr" style="text-align:center">${ci}</div><p class="sub" style="text-align:center">مفيش منتج بالسريال ده.</p><button class="sb" style="width:100%;margin-top:8px" onclick="scnAgain()">📷 مسح تاني</button></div>`);return}
+ op(hd('السريال ده مش مسجل','')+`<div class="pbd"><div class="cur" dir="ltr" style="text-align:center">${ci}</div><p class="sub" style="text-align:center">تضيف منتج جديد بالسريال ده؟</p><div style="display:flex;gap:8px;margin-top:10px"><button class="addb" style="flex:1" onclick="scnAdd('${ci}')">＋ إضافة منتج</button><button class="sb" style="flex:1" onclick="scnAgain()">📷 مسح تاني</button></div></div>`)
 }
+/* يفتح إضافة منتج والسريال متعبّي، ويدوّر على الاسم في الخلفية */
+window.scnAdd=c=>{
+ cs();edit('');const i=$('#fbc');if(i)i.value=c;
+ const my=++S.lk;toast('🔎 بدوّر على الاسم…',5000);
+ lookup(c).then(n=>{
+  const f=$('#fn');if(my!==S.lk||S.open||!f||f.value.trim()||!n)return;
+  f.value=n;ag();toast('لقيته: '+n+' — اكتب السعر وإحفظ',4500)
+ })
+};
+if(!('BarcodeDetector' in window))setTimeout(()=>loadZX().catch(()=>{}),2000);
 window.scnOpen=()=>openScan(onSearchScan);
 window.scnAgain=()=>{cs();openScan(onSearchScan)};
 
@@ -189,12 +214,12 @@ if(/[?&]scan=1/.test(location.search)){
   else if(n>40)clearInterval(t)},300)
 }
 
-/* زرار كاميرا عايم (احتياطي) على شاشة المنتجات */
+/* زرار الكاميرا جوه شريط البحث */
 (function(){
- if(document.getElementById('scf2'))return;
- const b=document.createElement('button');b.id='scf2';b.type='button';b.setAttribute('aria-label','مسح باركود');b.textContent='📷';b.onclick=()=>scnOpen();document.body.appendChild(b);
- const up=()=>{const v=document.getElementById('vp');b.style.display=(v&&!v.hidden&&!S.open)?'grid':'none'};
- up();setInterval(up,500)
+ if(document.getElementById('sbcam'))return;
+ const stk=document.querySelector('.stk');if(!stk)return;
+ const b=document.createElement('button');b.id='sbcam';b.className='sbc';b.type='button';b.setAttribute('aria-label','مسح باركود');b.textContent='📷';b.onclick=()=>scnOpen();
+ stk.insertBefore(b,stk.firstChild.nextSibling)
 })();
 toast('📷 الماسح جاهز',2000);
 }catch(e){try{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999;background:#c92a2a;color:#fff;padding:8px;font-size:12px;direction:ltr;text-align:left';d.textContent='scan.js error: '+(e&&e.message);document.body.appendChild(d)}catch(x){}}

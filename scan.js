@@ -6,6 +6,7 @@ const css=document.createElement('style');
 css.textContent=`
 .sbw{position:relative}.sbw #q{padding-inline-end:48px}
 .sbc{position:absolute;inset-inline-end:5px;top:5px;width:32px;height:32px;border-radius:10px;background:var(--btn);color:var(--btnt);font-size:16px;display:grid;place-items:center;padding:0}
+.scb{background:linear-gradient(135deg,#1971c2,#5f3dc4);color:#fff;font-weight:800;font-size:14px;padding:9px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(25,113,194,.4);white-space:nowrap}
 .bcr{display:flex;gap:8px}.bcr input{flex:1;min-width:0}.bcb{width:46px;height:42px;border-radius:12px;background:var(--btn);color:var(--btnt);font-size:18px;flex:none;padding:0}
 #scn{position:fixed;inset:0;z-index:90;background:#000;display:none;flex-direction:column}
 #scn.on{display:flex}
@@ -97,6 +98,14 @@ window.scnAdd=c=>{cs();edit('');const i=$('#fbc');if(i)i.value=c};
  const q0=document.getElementById('q');if(!q0||q0.parentNode.classList.contains('sbw'))return;
  const w=document.createElement('div');w.className='sbw';q0.parentNode.insertBefore(w,q0);w.appendChild(q0);
  w.insertAdjacentHTML('beforeend','<button class="sbc" type="button" onclick="scnOpen()" aria-label="مسح باركود">📷</button>')
+})();
+/* زرار "مسح" كبير جنب إضافة منتج */
+(function(){
+ const tr=document.querySelector('.tr'),ab=tr&&tr.querySelector('.addb');
+ if(!tr||!ab||tr.querySelector('.scb'))return;
+ const g=document.createElement('div');g.style.cssText='display:flex;gap:6px;align-items:center';
+ tr.insertBefore(g,ab);g.appendChild(ab);
+ g.insertAdjacentHTML('afterbegin','<button class="scb" type="button" onclick="scnOpen()">📷 مسح</button>')
 })();
 /* لو الرقم مكتوب في البحث بيفتح المنتج بالباركود */
 const orp=window.rp;

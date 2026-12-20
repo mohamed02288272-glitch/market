@@ -1,0 +1,16 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function member() {
+      return request.auth != null && request.auth.token.email != null
+        && (request.auth.token.email == 'owner@sheikh-ayman-market.app'
+            || firestore.exists(/databases/(default)/documents/accounts/$(request.auth.token.email.split('@')[0])));
+    }
+    match /pimg/{f} {
+      allow read: if true;
+      allow create, update: if member() && request.resource.size < 300 * 1024
+                            && request.resource.contentType.matches('image/.*');
+      allow delete: if member();
+    }
+  }
+}

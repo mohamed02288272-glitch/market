@@ -224,4 +224,4 @@ if(/[?&]scan=1/.test(location.search)){
 toast('📷 الماسح جاهز',2000);
 }catch(e){try{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999;background:#c92a2a;color:#fff;padding:8px;font-size:12px;direction:ltr;text-align:left';d.textContent='scan.js error: '+(e&&e.message);document.body.appendChild(d)}catch(x){}}
 })();
-document.head.appendChild(Object.assign(document.createElement('script'),{src:'shop-sync.js?v=2'}));
+document.head.appendChild(Object.assign(document.createElement('script'),{src:'shop-sync.js?v=1'}));
